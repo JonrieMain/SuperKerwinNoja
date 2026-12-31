@@ -12,7 +12,7 @@
 
 <!-- Preview when the link is shared. Replace YOUR-SITE with your real web address (2 places) -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Super Kerwin Noja 🧨">
+<meta property="og:title" content="Online Paputok 2027 🧨">
 <meta property="og:description" content="Sindihan ang Super Kerwin Noha! Happy New Year 2027 🎆">
 <meta property="og:url" content="https://jonriemain.github.io/SuperKerwinNoja/">
 <meta property="og:image" content="https://jonriemain.github.io/SuperKerwinNoja/kerwin.png">
@@ -60,7 +60,7 @@
   #modal{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;z-index:6}
   #modal.show{display:flex}
   #video{height:min(70vh,150vw);height:min(70dvh,150vw);aspect-ratio:9/16;border:4px solid #ffd23f;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 50px #ff2e63;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-  #video video{width:100%;height:100%;display:block;object-fit:contain}
+  #video video{pointer-events:none;width:100%;height:100%;display:block;object-fit:contain}
   #err{background:#000c;padding:8px 14px;border-radius:8px;text-align:center}
   @keyframes pop{from{transform:scale(0) rotate(-20deg)}}
   .btn{background:#ffd23f;color:#3a0010;border:0;border-radius:30px;padding:11px 22px;font-family:inherit;font-weight:bold;font-size:1rem;cursor:pointer;text-decoration:none}
@@ -90,7 +90,7 @@
 <div id="boom">BOOOM!</div>
 
 <div id="modal">
-  <div id="video"><video id="clip" playsinline controls preload="auto"></video></div>
+  <div id="video"><video id="clip" playsinline preload="auto" disablepictureinpicture disableremoteplayback></video></div>
   <p id="err" hidden></p>
   <div class="row">
     <button class="btn" id="again">🧨 Paputok ulit!</button>
@@ -257,11 +257,15 @@ function blast(){
   setTimeout(showVideo, 1300);
 }
 
+// no controls: a tap can only start the video if the phone blocked autoplay
+$("video").onclick = () => { if(clip.paused && !clip.ended) clip.play().catch(() => {}); };
+$("video").oncontextmenu = e => e.preventDefault();   // no long-press menu
+
 function showVideo(){
   $("modal").classList.add("show");
   clip.currentTime = 0;
   clip.muted = false;
-  clip.play().catch(() => {});   // if blocked, the play button is there
+  clip.play().catch(() => {});   // if blocked, tapping the video starts it
 }
 
 $("again").onclick = () => {
