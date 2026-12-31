@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Super Kerwin Noja</title>
+
+<!-- Logo in the browser tab and on the home screen -->
+<link rel="icon" type="image/png" href="kerwin.png">
+<link rel="apple-touch-icon" href="kerwin.png">
+
+<!-- Preview when the link is shared. Replace YOUR-SITE with your real web address (2 places) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Online Paputok 2027 🧨">
+<meta property="og:description" content="Sindihan ang Super Kerwin Noha! Happy New Year 2027 🎆">
+<meta property="og:url" content="https://YOUR-SITE.netlify.app/">
+<meta property="og:image" content="https://YOUR-SITE.netlify.app/kerwin.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{height:100vh;height:100dvh;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(#050219,#1b0b45 55%,#56185f 85%,#a3364f)}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  .moon{position:fixed;top:7%;right:9%;width:70px;height:70px;border-radius:50%;background:#fff3c4;box-shadow:0 0 45px 14px #ffe08a66}
+  header{position:fixed;top:3vh;width:100%;text-align:center;z-index:2;pointer-events:none}
+  .logo{width:min(70px,10vh);aspect-ratio:1;border-radius:50%;border:3px solid #ffd23f;object-fit:cover;background:#2a0a3a;box-shadow:0 0 20px #ff2e63}
+  h1{font-size:clamp(1.8rem,7vw,4rem);letter-spacing:3px;color:#ffd23f;text-shadow:0 0 12px #ff7b00,0 0 30px #ff2e63;animation:glow 1.4s ease-in-out infinite alternate}
+  .year{font-size:clamp(1.1rem,4vw,2rem);font-weight:bold}
+  #countdown{margin-top:6px;font-size:clamp(.9rem,3vw,1.2rem);color:#9ff3ff}
+  @keyframes glow{to{transform:scale(1.05);text-shadow:0 0 22px #ffb000,0 0 55px #ff2e63}}
+
+  #stage{position:fixed;left:50%;bottom:17vh;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center}
+  #cracker{position:relative;width:170px;height:min(300px,46vh);cursor:pointer;background:none;border:0;color:inherit;font-family:inherit}
+  .body{position:absolute;bottom:0;left:20px;width:130px;height:84%;border-radius:65px/18px;
+    background:linear-gradient(90deg,#0008,#fff0 30%,#fff6 42%,#fff0 60%,#000a),repeating-linear-gradient(45deg,#d9042b 0 18px,#ff3b4e 18px 36px);
+    box-shadow:0 0 35px #ff2e63aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+  .body::before,.body::after{content:"";position:absolute;left:0;width:100%;height:30px;border-radius:50%;background:linear-gradient(90deg,#a86b00,#ffe58a 45%,#a86b00)}
+  .body::before{top:-6px} .body::after{bottom:-6px}
+  .face{width:104px;height:104px;max-height:55%;aspect-ratio:1;border-radius:50%;border:4px solid #ffd23f;background:#2a0a3a;object-fit:cover;z-index:1}
+  .label{background:#ffd23f;color:#7a0015;font-weight:900;font-size:1rem;padding:5px 2px;width:100%;text-align:center;line-height:1.15;z-index:1}
+  #fuse{position:absolute;bottom:84%;left:83px;width:5px;height:42px;background:#c9b08a;border-radius:3px;transform-origin:bottom;rotate:14deg}
+  #spark{position:absolute;top:-9px;left:-7px;width:19px;height:19px;border-radius:50%;background:radial-gradient(#fff,#ffd23f 40%,transparent 70%);display:none}
+  .lit #fuse{height:0;transition:height 3s linear}
+  .lit #spark{display:block;animation:flicker .08s infinite alternate}
+  .lit .body{animation:shake .1s infinite}
+  @keyframes flicker{to{transform:scale(1.9)}}
+  @keyframes shake{25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
+  #hint{margin-top:12px;width:90vw;font-weight:bold;font-size:1.1rem;text-shadow:0 2px 6px #000;text-align:center}
+
+  .quake{animation:quake .6s}
+  @keyframes quake{20%{translate:-18px 12px}40%{translate:16px -14px}60%{translate:-12px -8px}80%{translate:8px 6px}}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+  #flash.on{animation:flash .8s ease-out}
+  @keyframes flash{0%{opacity:.95}100%{opacity:0}}
+  #boom{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:clamp(3rem,16vw,9rem);font-weight:900;color:#ffd23f;-webkit-text-stroke:3px #d9042b;z-index:5;pointer-events:none;white-space:nowrap}
+  #boom.on{animation:boom 1.3s ease-out}
+  @keyframes boom{30%{transform:translate(-50%,-50%) scale(1.2) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+
+  #modal{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a;z-index:6}
+  #modal.show{display:flex}
+  #video{height:min(70vh,150vw);height:min(70dvh,150vw);aspect-ratio:9/16;border:4px solid #ffd23f;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 50px #ff2e63;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  #video video{width:100%;height:100%;display:block;object-fit:contain}
+  #err{background:#000c;padding:8px 14px;border-radius:8px;text-align:center}
+  @keyframes pop{from{transform:scale(0) rotate(-20deg)}}
+  .btn{background:#ffd23f;color:#3a0010;border:0;border-radius:30px;padding:11px 22px;font-family:inherit;font-weight:bold;font-size:1rem;cursor:pointer;text-decoration:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="moon"></div>
+
+<header>
+  <img class="logo" src="kerwin.png" alt="Logo" onerror="this.hidden=true">
+  <h1>ONLINE PAPUTOK</h1>
+  <div class="year">🎆 Happy New Year 2027 🎆</div>
+  <div id="countdown"></div>
+</header>
+
+<main id="stage">
+  <button id="cracker" aria-label="Light the Kerwin Noha firecracker">
+    <span id="fuse"><span id="spark"></span></span>
+    <span class="body"><img class="face" src="kerwin.png" alt="Kerwin" onerror="this.hidden=true"><span class="label">SUPER<br>KERWIN<br>NOHA</span></span>
+  </button>
+  <div id="hint">👆 Pindutin para sumindi</div>
+</main>
+
+<div id="flash"></div>
+<div id="boom">BOOOM!</div>
+
+<div id="modal">
+  <div id="video"><video id="clip" playsinline controls preload="auto"></video></div>
+  <p id="err" hidden></p>
+  <div class="row">
+    <button class="btn" id="again">🧨 Paputok ulit!</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clip = $("clip");
+const TOTAL_VIDEOS = 8;   // video1.mp4 to video8.mp4
+let turn = 0;
+clip.onerror = () => {
+  $("err").textContent = `Cannot play ${clip.getAttribute("src")}. Check that it is in the same folder as index.html.`;
+  $("err").hidden = false;
+};
+
+/* ---------- SOUND (made in the browser, no audio files) ---------- */
+let ac, master, noiseBuf;
+function initAudio(){
+  if(!ac){
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createDynamicsCompressor();
+    const vol = ac.createGain();
+    vol.gain.value = .5;               // built-in effects volume, so wow and hoy stand out
+    master.connect(vol).connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  }
+  ac.resume();
+}
+function noise(when, dur, vol, type, freq){
+  const t = ac.currentTime + when;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  s.connect(f).connect(g).connect(master);
+  s.start(t); s.stop(t+dur);
+}
+function tone(when, dur, from, to, vol){
+  const t = ac.currentTime + when;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t+dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  o.connect(g).connect(master);
+  o.start(t); o.stop(t+dur);
+}
+function fuseSound(){
+  for(let i=0;i<90;i++) noise(i/30, .07, .12 + Math.random()*.15, "highpass", 3500);
+  tone(1.8, 1.2, 500, 2200, .12);          // whistle
+}
+function boomSound(){
+  noise(0, .12, 1.5, "highpass", 1000);    // crack
+  noise(0, 1.8, 1.8, "lowpass", 500);      // rumble
+  tone(0, 1.2, 140, 30, 1.2);              // bass
+  for(let i=0;i<60;i++) noise(.2+Math.random()*1.5, .05, .4, "bandpass", 1500+Math.random()*4000);
+}
+function popSound(){ noise(0,.5,.25,"lowpass",900); tone(0,.3,200,60,.2); }
+
+/* ---------- YOUR SOUND FILES ---------- */
+const wow = new Audio("wow.mp3");   // plays when the fuse is lit
+const hoy = new Audio("hoy.mp3");   // plays on the explosion
+wow.preload = hoy.preload = "auto";
+
+/* ---------- SKY, STARS, CITY, FIREWORKS ---------- */
+const cv = $("sky"), c = cv.getContext("2d");
+let W, H, stars, buildings, sparks = [];
+function resize(){
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  stars = Array.from({length:140}, () => ({x:Math.random()*W, y:Math.random()*H*.75, r:Math.random()*1.5, p:Math.random()*6}));
+  buildings = [];
+  for(let x=0;x<W;){
+    const w = 40+Math.random()*60, h = H*(.08+Math.random()*.18), lights = [];
+    for(let wy=10;wy<h-10;wy+=18) for(let wx=8;wx<w-12;wx+=15) if(Math.random()<.35) lights.push([wx,wy]);
+    buildings.push({x,w,h,lights}); x += w+3;
+  }
+}
+addEventListener("resize", resize); resize();
+
+function explode(x, y, n=90, power=6){
+  const hue = Math.random()*360;
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = Math.random()*power+1;
+    sparks.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:1, hue:hue+Math.random()*40});
+  }
+}
+function draw(t){
+  c.clearRect(0,0,W,H);
+  c.fillStyle = "#fff";
+  for(const s of stars){
+    c.globalAlpha = .4+.6*Math.abs(Math.sin(t/700+s.p));
+    c.beginPath(); c.arc(s.x,s.y,s.r,0,7); c.fill();
+  }
+  c.globalCompositeOperation = "lighter";
+  sparks = sparks.filter(p => p.life > 0);
+  for(const p of sparks){
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy*.97+.07; p.life -= .012;
+    c.globalAlpha = Math.max(p.life,0);
+    c.strokeStyle = `hsl(${p.hue} 100% 65%)`; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(p.x-p.vx*3,p.y-p.vy*3); c.stroke();
+  }
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+  for(const b of buildings){
+    c.fillStyle = "#0b0620"; c.fillRect(b.x,H-b.h,b.w,b.h);
+    c.fillStyle = "#ffd76a"; for(const [x,y] of b.lights) c.fillRect(b.x+x,H-b.h+y,5,7);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+setInterval(() => {
+  if(document.hidden) return;
+  explode(W*(.1+Math.random()*.8), H*(.15+Math.random()*.35), 60, 5);
+  if(ac && !$("modal").classList.contains("show")) popSound();
+}, 1100);
+
+/* ---------- COUNTDOWN ---------- */
+const newYear = new Date(2027,0,1).getTime();
+function tick(){
+  const s = Math.floor((newYear - Date.now())/1000);
+  $("countdown").textContent = s <= 0 ? "🎉 MANIGONG BAGONG TAON! 🎉"
+    : `⏳ ${Math.floor(s/86400)}d ${Math.floor(s/3600)%24}h ${Math.floor(s/60)%60}m ${s%60}s to 2027`;
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- THE PAPUTOK ---------- */
+let busy = false;
+$("cracker").onclick = () => {
+  if(busy) return;
+  busy = true;
+  initAudio(); fuseSound();
+  wow.currentTime = 0;
+  wow.play().catch(() => {});
+  // unlock hoy during the tap so phones let it play 3 seconds later
+  hoy.muted = true;
+  hoy.play().then(() => { if(hoy.muted){ hoy.pause(); hoy.currentTime = 0; } }).catch(() => {});
+  // start the video silently during the tap so phones let it play with sound later
+  $("err").hidden = true;
+  clip.src = `video${turn % TOTAL_VIDEOS + 1}.mp4`;   // next video each time, then repeat
+  turn++;
+  clip.muted = true;
+  clip.play().then(() => clip.pause()).catch(() => {});
+  $("stage").classList.add("lit");
+  $("hint").textContent = "🔥 Takbo! Sasabog na!";
+  setTimeout(blast, 3000);
+};
+
+function blast(){
+  boomSound();
+  wow.pause();
+  hoy.muted = false;
+  hoy.currentTime = 0;
+  hoy.play().catch(() => {});
+  $("stage").classList.remove("lit");
+  $("stage").style.visibility = "hidden";
+  $("flash").classList.add("on");
+  $("boom").classList.add("on");
+  document.body.classList.add("quake");
+  for(let i=0;i<8;i++) setTimeout(() => explode(W*(.15+Math.random()*.7), H*(.2+Math.random()*.5), 130, 9), i*130);
+  explode(W/2, H*.65, 220, 14);
+  setTimeout(showVideo, 1300);
+}
+
+function showVideo(){
+  $("modal").classList.add("show");
+  clip.currentTime = 0;
+  clip.muted = false;
+  clip.play().catch(() => {});   // if blocked, the play button is there
+}
+
+$("again").onclick = () => {
+  $("modal").classList.remove("show");
+  clip.pause();
+  wow.pause(); hoy.pause();
+  $("stage").style.visibility = "";
+  $("hint").textContent = "👆 Pindutin para sumindi";
+  for(const id of ["flash","boom"]) $(id).classList.remove("on");
+  document.body.classList.remove("quake");
+  busy = false;
+};
+</script>
+</body>
+</html>l>
